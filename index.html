@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simple Blog</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background: #f4f4f4; }
+    .container { max-width: 600px; margin: auto; background: white; padding: 20px; border-radius: 10px; }
+    h1 { text-align: center; }
+    input, textarea, button { width: 100%; padding: 10px; margin: 5px 0; }
+    .post { border: 1px solid #ddd; padding: 10px; margin: 10px 0; border-radius: 5px; background: #fafafa; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>My Blog</h1>
+
+    <!-- Login/Register Section -->
+    <div id="auth-section">
+      <h2>Login or Register</h2>
+      <input type="text" id="username" placeholder="Username">
+      <input type="password" id="password" placeholder="Password">
+      <button onclick="register()">Register</button>
+      <button onclick="login()">Login</button>
+    </div>
+
+    <!-- Blog Section -->
+    <div id="blog-section" class="hidden">
+      <h2>Welcome, <span id="current-user"></span>!</h2>
+      <button onclick="logout()">Logout</button>
+
+      <h3>Create a Post</h3>
+      <input type="text" id="post-title" placeholder="Post Title">
+      <textarea id="post-content" placeholder="Post Content"></textarea>
+      <button onclick="addPost()">Add Post</button>
+
+      <h3>All Posts</h3>
+      <div id="posts"></div>
+    </div>
+  </div>
+
+  <script>
+    const users = JSON.parse(localStorage.getItem('users')) || [];
+    const posts = JSON.parse(localStorage.getItem('posts')) || [];
+    let currentUser = localStorage.getItem('currentUser') || null;
+
+    function saveData() {
+      localStorage.setItem('users', JSON.stringify(users));
+      localStorage.setItem('posts', JSON.stringify(posts));
+      if (currentUser) localStorage.setItem('currentUser', currentUser);
+    }
+
+    function register() {
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+      if (users.find(u => u.username === username)) {
+        alert('User already exists!');
+        return;
+      }
+      users.push({ username, password });
+      saveData();
+      alert('Registered successfully! Now login.');
+    }
+
+    function login() {
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+      const user = users.find(u => u.username === username && u.password === password);
+      if (!user) {
+        alert('Invalid credentials!');
+        return;
+      }
+      currentUser = username;
+      saveData();
+      showBlog();
+    }
+
+    function logout() {
+      currentUser = null;
+      localStorage.removeItem('currentUser');
+      document.getElementById('auth-section').classList.remove('hidden');
+      document.getElementById('blog-section').classList.add('hidden');
+    }
+
+    function addPost() {
+      const title = document.getElementById('post-title').value;
+      const content = document.getElementById('post-content').value;
+      if (!title || !content) {
+        alert('Please fill in both fields!');
+        return;
+      }
+      posts.push({ title, content, author: currentUser });
+      saveData();
+      renderPosts();
+      document.getElementById('post-title').value = '';
+      document.getElementById('post-content').value = '';
+    }
+
+    function renderPosts() {
+      const postsContainer = document.getElementById('posts');
+      postsContainer.innerHTML = '';
+      posts.forEach(post => {
+        const div = document.createElement('div');
+        div.className = 'post';
+        div.innerHTML = `<h4>${post.title}</h4><p>${post.content}</p><small>by ${post.author}</small>`;
+        postsContainer.appendChild(div);
+      });
+    }
+
+    function showBlog() {
+      document.getElementById('auth-section').classList.add('hidden');
+      document.getElementById('blog-section').classList.remove('hidden');
+      document.getElementById('current-user').textContent = currentUser;
+      renderPosts();
+    }
+
+    if (currentUser) showBlog();
+  </script>
+</body>
+</html>
